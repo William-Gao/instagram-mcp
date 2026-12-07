@@ -156,6 +156,15 @@ async def test_search_hashtag(env):
 
 
 @respx.mock
+async def test_search_hashtag_pasted_from_rtl_text(env):
+    route = respx.get(f"{FB}/ig_hashtag_search").mock(return_value=ok200({"data": []}))
+    name = "فنّ"
+    res = await hashtags.search_hashtag(f" \u2068#{name}\u2069 ")
+    assert res["ok"] is True
+    assert route.calls.last.request.url.params["q"] == name
+
+
+@respx.mock
 async def test_get_hashtag_media(env):
     respx.get(f"{FB}/h1/top_media").mock(return_value=ok200({"data": [{"id": "m1"}]}))
     res = await hashtags.get_hashtag_media("h1", media_type="top", limit=5)
