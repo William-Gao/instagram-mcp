@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from ..server import fb_required_error, format_error, get_config, get_fb_client, mcp
@@ -24,7 +25,8 @@ async def search_hashtag(hashtag: str) -> dict[str, Any]:
             "ok": False,
             "error": {"message": "INSTAGRAM_FB_IG_USER_ID is not set.", "type": "FBIGUserIDMissing"},
         }
-    name = hashtag.lstrip("#").strip()
+    # Pasted RTL text may wrap the tag in directional marks or isolates.
+    name = re.sub(r"^[\s#\u061c\u200e\u200f\u2066-\u2069]+|[\s\u061c\u200e\u200f\u2066-\u2069]+$", "", hashtag)
     try:
         data = await fb.get(
             "ig_hashtag_search",
